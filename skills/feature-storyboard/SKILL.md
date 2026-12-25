@@ -1,6 +1,6 @@
 ---
 name: feature-storyboard
-description: Turns a rough feature idea into a storyboard that a person can follow with no explanation. It brainstorms options with the user, writes the flow as pressed control and result, designs the screens, builds one storyboard.html with the pressed control marked on each screen, and tests it with a reader who has never seen it. Use when the user wants to brainstorm a new feature, explore what a feature can do, design a user flow or user journey, make a storyboard, wireflow or clickable prototype, or says that a flow is confusing or jumps between screens. Also for "bikin storyboard", "brainstorming fitur", "design fitur baru", "alur user", "alurnya loncat-loncat".
+description: Turns a rough feature idea into a storyboard that a person can follow with no explanation. It brainstorms options with the user, writes the flow as pressed control and result, designs the screens, builds the storyboard with the pressed control marked on each screen, and tests it with a reader who has never seen it. The result is plain HTML that works with any agent, and it can also go to a Claude Design canvas, Figma or another design tool. Use when the user wants to brainstorm a new feature, explore what a feature can do, design a user flow or user journey, make a storyboard, wireflow or clickable prototype, or says that a flow is confusing or jumps between screens. Also for "storyboard in Figma", "storyboard on a canvas", "bikin storyboard", "brainstorming fitur", "design fitur baru", "alur user", "alurnya loncat-loncat".
 ---
 
 # feature-storyboard
@@ -8,6 +8,8 @@ description: Turns a rough feature idea into a storyboard that a person can foll
 A storyboard works when a stranger can follow it alone. Correct screens are not enough. Readers get lost between the screens, at the click that nobody drew.
 
 Pipeline: **idea → options → one choice → flow in text → screens → storyboard → stranger test → handover**.
+
+The place is free: plain HTML, a Claude Design canvas, Figma or another design tool. The steps are the same for all of them.
 
 Start at the step that the request needs. A user who brings a finished flow does not need a brainstorm. A user who says "this flow is confusing" starts at step 3 with the existing screens.
 
@@ -76,6 +78,8 @@ The script also presses each control in the prototype and compares the result wi
 
 Look at every chapter image yourself.
 
+If the user wants the storyboard in a design tool, do step 6 first, because a change is cheap here. Then read [references/outputs.md](references/outputs.md), build again with `--export`, and put it in that tool.
+
 ### 6. Test it with a stranger
 
 Read [references/stranger-test.md](references/stranger-test.md). Give the chapter images to an agent or a person who knows nothing about the plan. Fix each place where the reader had to guess.
@@ -86,12 +90,12 @@ Done when the last reader had no blocker, or when you fixed the blockers without
 
 Give the user:
 
-- the path of `storyboard.html`, and of the screens they can click;
+- the storyboard in the place they asked for, and the path of `storyboard.html` and of the screens they can click;
 - the decision they still have to make, if there is one;
 - the "later" list;
 - what you did not test or could not confirm.
 
-If the user wants the design in Figma, in a canvas tool or as a web page, move it there with the tools you have, and keep the numbers, the red boxes and the arrow notes. When you turn the flow into tickets, make one ticket per chapter and name the step numbers in it.
+When you turn the flow into tickets, make one ticket per chapter and name the step numbers in it.
 
 ## When the user says "I do not understand this flow"
 

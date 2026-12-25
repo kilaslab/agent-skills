@@ -58,6 +58,7 @@
 ```bash
 node storyboard.mjs spec.json --check        # flow only: no screens, no browser
 node storyboard.mjs spec.json --out <dir>    # default: storyboard-out beside the spec
+node storyboard.mjs spec.json --export       # also the files for other design tools, see outputs.md
 ```
 
 The build needs Node 20 or newer, and Playwright: `npm install --no-save playwright && npx playwright install chromium`. It uses an installed Google Chrome when Playwright has no browser. Set `PLAYWRIGHT_CHROMIUM_PATH` for another browser.

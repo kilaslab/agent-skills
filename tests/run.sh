@@ -137,6 +137,22 @@ check "refuses a chapter with no steps" refuses no-steps '"steps" is missing or 
 if (cd "$root" && node "$board" "$example/spec.json" --out "$work/board") >"$work/board.log" 2>&1; then
   check "writes one self-contained board" bash -c "[ \$(grep -o 'src=\"data:image/png' '$work/board/storyboard.html' | wc -l) -eq 7 ] && ! grep -qE 'src=\"(http|screens)' '$work/board/storyboard.html'"
   check "writes one image per chapter or more" test -s "$work/board/chapter-1-2.png"
+  check "exports nothing for other tools by default" test ! -e "$work/board/export"
+  node "$board" "$example/spec.json" --export --out "$work/export" >/dev/null 2>&1
+  check "exports each step as a picture and as HTML with no script" bash -c "[ \$(ls '$work/export/export/steps' | wc -l) -eq 14 ] && ! grep -lE '<script' '$work'/export/export/steps/*.html '$work/export/export/board.html'"
+  check "exports canvas files that all exist" node -e "
+    const fs = require('fs'), p = '$work/export/export/canvas/project/', j = JSON.parse(fs.readFileSync(p + 'canvas.json'));
+    if (j.order.length !== 2) process.exit(1);
+    for (const f of j.order) for (const m of fs.readFileSync(p + f, 'utf8').matchAll(/src=\"(steps[^\"]+)\"/g)) fs.accessSync(p + m[1]);"
+  check "exports the box of the pressed control" node -e "
+    const s = JSON.parse(require('fs').readFileSync('$work/export/export/board.json')).stories[0].chapters[0].steps[0];
+    process.exit(s.pressed.length === 4 && s.image === 'steps/1-1.png' ? 0 : 1)"
+  check "draws the box with a border, which Figma reads" bash -c "! grep -qE '\.ring[^}]*outline' '$work/export/export/board.html'"
+  check "the copy of a screen keeps the size of its device" bash -c "grep -q 'html{[^}]*width:390px!important;height:844px!important' '$work/export/export/steps/1-1.html' && ! grep -qE '@media|[0-9]vh' '$work/export/export/steps/1-1.html'"
+  node "$board" "$example/spec.json" --out "$work/export" >/dev/null 2>&1
+  check "a build without --export removes the old export" test ! -e "$work/export/export"
+  mkdir -p "$work/mine/export" && echo keep >"$work/mine/export/notes.txt"
+  check "refuses to replace an export folder of the user" bash -c "! node '$board' '$example/spec.json' --export --out '$work/mine' >/dev/null && test -f '$work/mine/export/notes.txt'"
   broken no-control "c[0].steps[0].target='Lemon cake'"
   check "refuses a control that is not there" refuses no-control "is not on this screen"
   broken heading "c[0].steps[0].target='Order a cake'"

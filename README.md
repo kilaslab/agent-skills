@@ -19,7 +19,7 @@ Built for Claude Code, Codex, and any agent that reads `SKILL.md`.
 
 | Skill | Job |
 | --- | --- |
-| [`feature-storyboard`](skills/feature-storyboard/) | Takes a rough feature idea to a storyboard that a stranger can follow: options, flow, screens, one `storyboard.html`, and a test with a fresh reader. |
+| [`feature-storyboard`](skills/feature-storyboard/) | Takes a rough feature idea to a storyboard that a stranger can follow: options, flow, screens, a storyboard in HTML, Figma or a Claude canvas, and a test with a fresh reader. |
 | [`pr-evidence`](skills/pr-evidence/) | Runs the flow of a pull request in the real app, captures one screenshot per state (or the real API responses for a backend change), and writes the Evidence and Release strategy sections of the PR. |
 
 ## pr-evidence
@@ -175,13 +175,22 @@ stops it when a step has no visible cause.
 | The story moves from laptop to phone with no reason | The QR code, link or message that takes it there |
 | The author says it is clear | A reader who never saw the plan tells the story back |
 
+The storyboard goes where you work:
+
+| Place | What you get |
+| --- | --- |
+| Plain HTML | One file for any browser. Works with every agent, no account. |
+| Claude Design canvas | One artboard per chapter, to comment on and edit |
+| Figma | One frame per chapter, and each screen as editable layers |
+| Another design tool | Pictures, static HTML and `board.json` to import |
+
 ```bash
 npx skills add kilaslab/agent-skills --skill feature-storyboard
 ```
 
 ```text
 /feature-storyboard a customer can reserve a cake for a day
-brainstorm a loyalty feature with me, then make a storyboard
+brainstorm a loyalty feature with me, then make a storyboard in Figma
 this flow is confusing, fix it
 ```
 
@@ -191,6 +200,7 @@ You can run the script without an agent:
 cd skills/feature-storyboard
 node scripts/storyboard.mjs examples/cake-order/spec.json --check                 # the flow only
 node scripts/storyboard.mjs examples/cake-order/spec.json --out /tmp/cake-order   # storyboard.html
+node scripts/storyboard.mjs examples/cake-order/spec.json --export                # and the files for design tools
 ```
 
 The build needs Node 20 or newer, and Playwright. `--check` needs only Node. The
