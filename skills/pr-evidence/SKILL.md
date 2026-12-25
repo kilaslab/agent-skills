@@ -1,13 +1,13 @@
 ---
 name: pr-evidence
-description: Captures evidence for a pull request and writes its Evidence section. It derives the flow from the PR scope, runs it on the real app, and takes one screenshot per state (web, iOS or Android). For a backend change, it captures the real API requests and responses. It hosts the images on a `pr-assets/<slug>` branch and puts a screenshot table in the PR body. Use when the user asks for PR evidence, screenshots for a PR, "bukti PR", API response capture, or before opening or updating a PR that changes UI or an endpoint.
+description: Captures evidence for a pull request and writes its Evidence and Release strategy sections. It derives the flow from the PR scope, runs it on the real app, and takes one screenshot per state (web, iOS or Android). For a backend change, it captures the real API requests and responses. It hosts the images on a `pr-assets/<slug>` branch and puts a screenshot table in the PR body. The Release strategy says what a deploy changes, the steps before and after it, the migration and the rollback. Use when the user asks for PR evidence, screenshots for a PR, "bukti PR", API response capture, release strategy or deploy notes for a PR, or before opening or updating a PR.
 ---
 
 # pr-evidence
 
-The Evidence section proves to a reviewer that the change works in the real app. The reviewer sees the result without running the branch.
+The Evidence section proves to a reviewer that the change works in the real app. The reviewer sees the result without running the branch. The Release strategy section tells the person who deploys what to do. Every PR gets both sections.
 
-Pipeline: **PR scope → shot list → run the flow → capture → host → Evidence section → PR body**.
+Pipeline: **PR scope → shot list → run the flow → capture → host → Evidence section → Release strategy section → PR body**.
 
 ## Rules
 
@@ -16,6 +16,8 @@ Pipeline: **PR scope → shot list → run the flow → capture → host → Evi
 - **Before and after for a changed screen.** For a screen that already existed, capture the base branch and the PR branch in the same state: same data, same scroll position, same device. A new screen needs only the after shot.
 - **Motion needs a recording.** For an animation, a gesture or a multi-step interaction, add a short GIF. A still image cannot show motion.
 - **Evidence matches the last commit.** When the PR changes after review, capture the changed shots again and replace the old images.
+- **No UI or endpoint change: no screenshots.** Put the command output in the Evidence section, and say why it has no images. Skip steps 2 and 3.
+- **Release strategy is mandatory.** A PR without it is not ready for review, also when each part is "None".
 - **Test data only.** Use test accounts and test records. Before you capture, make sure that no real customer data, token or password is visible.
 - **Clean up.** Delete the test records that the flow created, and say so in the Evidence section.
 - **Push only with consent.** The asset branch is visible to the team. If the user did not ask you to update the PR, ask before you push the branch or edit the PR body.
@@ -82,13 +84,29 @@ Use [references/evidence-template.md](references/evidence-template.md). It has:
 
 If the PR body follows the `pr` skill, this section replaces its `## Evidence` part. Keep the other parts as they are.
 
-### 5. Update the PR and check it
+### 5. Write the Release strategy section
+
+Use [references/release-strategy-template.md](references/release-strategy-template.md). It has five parts:
+
+- what changes for users, and what turns it on;
+- the steps before the deploy, in order;
+- the migration, and whether the previous release still works with it;
+- the checks on production after the deploy;
+- the rollback.
+
+Take each fact from the repo: the deploy workflow, the release doc, the config file and the migrations. Put the section after the review notes and before the Evidence section.
+
+Done when a person who did not write the code can deploy the change and undo it with this section only.
+
+### 6. Update the PR and check it
 
 1. Write the full body to a file, then run `gh pr edit <n> --body-file <file>`.
 2. Check that each image URL is on the branch: `gh api "repos/<owner>/<repo>/contents/<slug>/<file>?ref=pr-assets/<slug>" -q .size`.
 3. Open the PR page with a browser tool and look at the Evidence section. Every image must show.
 
-Done when the PR page shows every image and every capture.
+4. Read the Release strategy section again. It must match the last commit.
+
+Done when the PR page shows every image, every capture and the Release strategy section.
 
 ## Scripts
 

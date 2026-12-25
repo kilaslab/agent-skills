@@ -19,7 +19,7 @@ Built for Claude Code, Codex, and any agent that reads `SKILL.md`.
 
 | Skill | Job |
 | --- | --- |
-| [`pr-evidence`](skills/pr-evidence/) | Runs the flow of a pull request in the real app, captures one screenshot per state (or the real API responses for a backend change), and writes the Evidence section of the PR. |
+| [`pr-evidence`](skills/pr-evidence/) | Runs the flow of a pull request in the real app, captures one screenshot per state (or the real API responses for a backend change), and writes the Evidence and Release strategy sections of the PR. |
 
 ## pr-evidence
 
@@ -33,6 +33,7 @@ A reviewer should see that a change works without checking out the branch. Most 
 | "API returns 201" | The real request and response, secrets redacted, for each status case |
 | Screenshots dragged into the PR by hand | Images on a `pr-assets/<slug>` branch, with stable URLs that work in private repos |
 | Old screenshots after review changes | Shots captured again, so the evidence matches the last commit |
+| "Remember to set the env var" in chat | A Release strategy: steps before and after the deploy, migration, rollback |
 
 ### What it does
 
@@ -47,7 +48,8 @@ flowchart LR
   E --> G
   F --> H[Evidence section]
   G --> H
-  H --> I[gh pr edit<br/>check every image shows]
+  H --> R[Release strategy<br/>deploy steps · rollback]
+  R --> I[gh pr edit<br/>check every image shows]
 ```
 
 1. **Shot list.** The agent reads the diff, the PR body and the ticket's acceptance criteria.
@@ -61,7 +63,9 @@ flowchart LR
    your working tree does not change.
 4. **Write.** The agent fills the Evidence template: screenshot tables, API captures,
    end-to-end checks, and test, lint and type-check results with numbers.
-5. **Check.** The agent updates the PR body and opens the PR page to confirm that every
+5. **Release strategy.** The agent writes what changes for users, the steps before and after
+   the deploy, the migration and the rollback. Every PR gets it.
+6. **Check.** The agent updates the PR body and opens the PR page to confirm that every
    image shows.
 
 ### Example output
@@ -123,7 +127,7 @@ add evidence to PR #42
 capture the API responses for this PR
 ```
 
-The agent also uses the skill on its own before it opens a PR that changes a UI or an endpoint.
+The agent also uses the skill on its own before it opens a PR.
 
 ## Scripts
 
