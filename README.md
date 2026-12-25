@@ -19,6 +19,7 @@ Built for Claude Code, Codex, and any agent that reads `SKILL.md`.
 
 | Skill | Job |
 | --- | --- |
+| [`feature-storyboard`](skills/feature-storyboard/) | Takes a rough feature idea to a storyboard that a stranger can follow: options, flow, screens, one `storyboard.html`, and a test with a fresh reader. |
 | [`pr-evidence`](skills/pr-evidence/) | Runs the flow of a pull request in the real app, captures one screenshot per state (or the real API responses for a backend change), and writes the Evidence and Release strategy sections of the PR. |
 
 ## pr-evidence
@@ -159,14 +160,51 @@ API_AUTH="Bearer $TOKEN" skills/pr-evidence/scripts/api-capture.sh 1-create.md P
 - Web: the [`playwright-cli`](https://github.com/microsoft/playwright-cli) skill.
 - iOS: Xcode with a simulator. Android: `adb`. GIFs: `ffmpeg`.
 
+## feature-storyboard
+
+A storyboard of correct screens can still lose the reader, because nobody drew the click
+between two screens. `feature-storyboard` makes the agent write the flow first, and a script
+stops it when a step has no visible cause.
+
+![Two chapters of a storyboard. A red box marks the pressed control on each screen, and an arrow leads to the result.](skills/feature-storyboard/examples/cake-order/storyboard.png)
+
+| Without the skill | With the skill |
+| --- | --- |
+| One idea, drawn at once | 3 to 5 options that work in different ways, and one recommendation |
+| "And then the page is filled in" | The panel that opens, its fields, and the press that saves it |
+| The story moves from laptop to phone with no reason | The QR code, link or message that takes it there |
+| The author says it is clear | A reader who never saw the plan tells the story back |
+
+```bash
+npx skills add kilaslab/agent-skills --skill feature-storyboard
+```
+
+```text
+/feature-storyboard a customer can reserve a cake for a day
+brainstorm a loyalty feature with me, then make a storyboard
+this flow is confusing, fix it
+```
+
+You can run the script without an agent:
+
+```bash
+cd skills/feature-storyboard
+node scripts/storyboard.mjs examples/cake-order/spec.json --check                 # the flow only
+node scripts/storyboard.mjs examples/cake-order/spec.json --out /tmp/cake-order   # storyboard.html
+```
+
+The build needs Node 20 or newer, and Playwright. `--check` needs only Node. The
+[spec format](skills/feature-storyboard/references/spec.md) has every field.
+
 ## Tests
 
 ```bash
 bash tests/run.sh
 ```
 
-The tests run both scripts against a throwaway local repo and a local HTTP server. They need
-no network and no GitHub access.
+The tests run the scripts against a throwaway local repo, a local HTTP server and the example
+storyboard. They need no network and no GitHub access. Without Playwright, the storyboard build
+tests are skipped.
 
 ## Contributing
 

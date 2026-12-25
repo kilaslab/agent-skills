@@ -1,0 +1,36 @@
+{
+  "title": "Order a cake for a day",
+  "lang": "en",
+  "who": {
+    "raka": { "label": "Raka, phone", "device": "phone" },
+    "dina": { "label": "Dina, laptop", "device": "laptop" }
+  },
+  "stories": [
+    {
+      "title": "Story 1. Raka orders a birthday cake",
+      "text": "Dina bakes six cakes a day. Raka needs one for Saturday, and is signed in to Dina's web shop.",
+      "chapters": [
+        {
+          "title": "Chapter 1. Raka orders",
+          "steps": [
+            { "who": "raka", "screen": "screens/shop.html", "state": { "step": "menu" }, "title": "The shop opens", "press": "Tap **Chocolate cake**", "target": "Chocolate cake, Rp180.000" },
+            { "who": "raka", "screen": "screens/shop.html", "state": { "step": "day" }, "title": "Pick a day", "text": "Friday already has six cakes.", "press": "Tap **Saturday**", "target": "Saturday" },
+            { "who": "raka", "screen": "screens/shop.html", "state": { "step": "review" }, "title": "The order, before it is sent", "press": "Tap **Order for Rp180.000**", "target": "Order for Rp180.000" },
+            { "who": "raka", "screen": "screens/shop.html", "state": { "step": "done" }, "title": "The order is in" }
+          ],
+          "sidePaths": [
+            { "at": 2, "who": "raka", "screen": "screens/shop.html", "state": { "step": "allfull" }, "title": "If every day is full", "press": "Tap **Tell me about new days**", "target": "Tell me about new days", "ends": "Ends. The shop sends Raka a message when Dina opens a new day." }
+          ]
+        },
+        {
+          "title": "Chapter 2. Dina accepts",
+          "text": "Dina reads the new orders every evening, on the laptop.",
+          "steps": [
+            { "who": "dina", "screen": "screens/orders.html", "title": "Raka's order is in the list", "press": "Click **Accept**", "target": "Accept" },
+            { "who": "dina", "screen": "screens/orders.html", "state": { "step": "accepted" }, "title": "The cake is on Saturday's list" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f6f4f2;color:#2b1d14;font:18px/28px system-ui,sans-serif}
+header{padding:24px 48px;background:#fff;border-bottom:1px solid #e9e2db;font-weight:700;font-size:24px}
+main{max-width:960px;margin:0 auto;padding:40px 48px}
+h1{margin:0 0 20px;font-size:32px;line-height:40px}
+.order{display:flex;align-items:center;gap:20px;padding:20px 24px;border-radius:14px;background:#fff;border:1px solid #e9e2db}
+.order div{flex:1}
+.muted{color:#6d5a4c}
+button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#a33f2a;color:#fff;font:600 18px/28px system-ui,sans-serif;cursor:pointer}
+.tag{padding:4px 14px;border-radius:18px;background:#e4f3e6;color:#1d5a2a;font-weight:600}
+</style>
+</head>
+<body>
+<header>Roti Dina, orders</header>
+<main><h1>Saturday</h1><div class="order"><div><b>Chocolate cake</b><br><span class="muted">Raka, Rp180.000</span></div><span id="action"></span></div></main>
+<script>
+const show = (step) => { document.querySelector('#action').innerHTML = step === 'accepted' ? '<span class="tag">Accepted</span>' : '<button type="button">Accept</button>'; };
+document.addEventListener('click', (e) => { if (e.target.closest('button')) show('accepted'); });
+show(new URLSearchParams(location.search).get('step'));
+</script>
+</body>
+</html>

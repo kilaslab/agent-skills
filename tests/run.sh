@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for the pr-evidence scripts. No network and no GitHub access needed.
+# Tests for the scripts of all skills. No network and no GitHub access needed.
 # Usage: bash tests/run.sh
 set -euo pipefail
 
@@ -108,6 +108,53 @@ check "cuts a long response" grep -q 'more lines)' "$work/long.md"
 
 "$scripts/api-capture.sh" "$work/empty.md" GET "$base/empty" >/dev/null
 check "shows an empty body" grep -q '(empty body)' "$work/empty.md"
+
+echo "# storyboard.mjs"
+board=$root/skills/feature-storyboard/scripts/storyboard.mjs
+example=$root/skills/feature-storyboard/examples/cake-order
+# broken <name> <js that changes the spec s>: a copy of the example with one defect.
+broken() {
+  node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('$example/spec.json'));const c=s.stories[0].chapters;$2;fs.writeFileSync('$work/cake/$1.json',JSON.stringify(s))"
+}
+# refuses <name> <text> [--check]: the script exits 1 and says why.
+refuses() {
+  local said code=0
+  said=$(node "$board" "$work/cake/$1.json" --out "$work/refused" "${@:3}" 2>&1) || code=$?
+  [ "$code" = 1 ] && grep -qF -- "$2" <<<"$said"
+}
+cp -R "$example" "$work/cake"
+check "accepts the example flow" node "$board" "$example/spec.json" --check
+broken no-press "delete c[0].steps[1].press; delete c[0].steps[1].target"
+check "refuses a step with no cause" refuses no-press "nothing shows why the next screen appears" --check
+broken no-text "delete c[1].text"
+check "refuses a chapter with no cause" refuses no-text "nothing shows why the next chapter starts" --check
+broken no-return "delete c[0].sidePaths[0].ends"
+check "refuses a side path that goes nowhere" refuses no-return 'give "returnsTo"' --check
+broken no-result "c[1].steps.pop()"
+check "refuses a last press with no result" refuses no-result "has a press but no result" --check
+broken no-steps "delete c[1].steps"
+check "refuses a chapter with no steps" refuses no-steps '"steps" is missing or empty' --check
+if (cd "$root" && node "$board" "$example/spec.json" --out "$work/board") >"$work/board.log" 2>&1; then
+  check "writes one self-contained board" bash -c "[ \$(grep -o 'src=\"data:image/png' '$work/board/storyboard.html' | wc -l) -eq 7 ] && ! grep -qE 'src=\"(http|screens)' '$work/board/storyboard.html'"
+  check "writes one image per chapter or more" test -s "$work/board/chapter-1-2.png"
+  broken no-control "c[0].steps[0].target='Lemon cake'"
+  check "refuses a control that is not there" refuses no-control "is not on this screen"
+  broken heading "c[0].steps[0].target='Order a cake'"
+  check "refuses a heading as a control" refuses heading "not a control"
+  broken wrong-press "c[0].steps[1].state.step='review'; c[0].steps[1].target='Order for Rp180.000'"
+  check "reports a press that gives another screen" bash -c "node '$board' '$work/cake/wrong-press.json' --out '$work/wrong' | grep -qF 'does not show the text of step 3'"
+  broken opens "c[0].sidePaths[0].opens='Sunday'"
+  check "marks the control that opens a side path" bash -c "node '$board' '$work/cake/opens.json' --out '$work/opens' >/dev/null && grep -qF '<b>2a</b>' '$work/opens/storyboard.html'"
+  broken disabled "c[0].steps[1].target='Friday, full'"
+  check "refuses a disabled control" refuses disabled "is disabled, covered, hidden"
+  broken outside "c[0].steps[0].target='@9000,0,10,10'"
+  check "refuses a box outside the screen" refuses outside "inside the 390x844 screen"
+elif grep -qE 'Playwright is missing|No browser' "$work/board.log"; then
+  echo "skip storyboard build: no Playwright or no browser"
+else
+  check "builds the example" false
+  cat "$work/board.log"
+fi
 
 echo
 if [ "$fails" -eq 0 ]; then

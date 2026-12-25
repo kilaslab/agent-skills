@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cake order</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fffaf5;color:#2b1d14;font:16px/24px system-ui,sans-serif}
+header{display:flex;justify-content:space-between;padding:20px;font-weight:700;font-size:20px}
+.me{font-size:16px;font-weight:600;color:#6d5a4c}
+main{flex:1;padding:0 20px 20px;display:flex;flex-direction:column;gap:12px}
+h1{margin:8px 0 0;font-size:24px;line-height:32px}
+button{min-height:48px;padding:0 16px;border:1px solid #e5d6c8;border-radius:12px;background:#fff;color:inherit;font:600 16px/24px system-ui,sans-serif;text-align:left;cursor:pointer}
+button.main{margin-top:auto;border:0;background:#a33f2a;color:#fff;text-align:center}
+button:disabled{color:#8a7566}
+.cake{display:flex;align-items:center;gap:12px}
+.cake i{width:44px;height:44px;border-radius:50%;background:#7a4a2b;box-shadow:inset 0 0 0 8px #f3d9c0}
+.muted{margin:0;color:#6d5a4c}
+</style>
+</head>
+<body>
+<header><span>Roti Dina</span><span class="me">Raka</span></header>
+<main id="app"></main>
+<script>
+// One file, one state per step. The storyboard opens ?step=<name>, and a person can click through the same file.
+const prices = { Chocolate: 'Rp180.000', Banana: 'Rp95.000' };
+const order = { cake: 'Chocolate', day: 'Saturday' };
+const line = () => `${order.cake} cake, ${prices[order.cake]}`;
+const screens = {
+  menu: () => `<h1>Order a cake</h1>${Object.keys(prices).map((c) => `<button class="cake" data-go="day" data-cake="${c}"><i></i>${c} cake, ${prices[c]}</button>`).join('')}`,
+  day: () => `<h1>Pick a day</h1><p class="muted">${line()}</p><button disabled>Friday, full</button><button data-go="review" data-day="Saturday">Saturday</button><button data-go="review" data-day="Sunday">Sunday</button>`,
+  allfull: () => `<h1>Pick a day</h1><p class="muted">${line()}</p><button disabled>Friday, full</button><button disabled>Saturday, full</button><button disabled>Sunday, full</button><button data-go="told">Tell me about new days</button>`,
+  told: () => `<h1>We will tell you</h1><p class="muted">You get a message when a new day opens.</p>`,
+  review: () => `<h1>Your order</h1><p class="muted">${order.cake} cake<br>Pick up on ${order.day}<br>Pay when you pick it up</p><button class="main" data-go="done">Order for ${prices[order.cake]}</button>`,
+  done: () => `<h1>See you on ${order.day}</h1><p class="muted">${line()}.<br>Pay when you pick it up.</p>`,
+};
+const show = (step) => { document.querySelector('#app').innerHTML = screens[step](); };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go]');
+  if (!b) return;
+  if (b.dataset.cake) order.cake = b.dataset.cake;
+  if (b.dataset.day) order.day = b.dataset.day;
+  show(b.dataset.go);
+});
+show(new URLSearchParams(location.search).get('step') ?? 'menu');
+</script>
+</body>
+</html>
